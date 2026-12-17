@@ -24,4 +24,18 @@ public class JobApplication
         JobUrl = jobUrl;
         Status = ApplicationStatus.Wishlist;
     }
+
+    public void ChangeStatus(ApplicationStatus newStatus)
+    {
+        
+        if (Status == newStatus)
+            return;
+
+        Status = newStatus;
+
+        if (newStatus == ApplicationStatus.Applied && !AppliedAt.HasValue)
+        {
+            AppliedAt = DateTime.UtcNow;
+        }
+    }
 }
