@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using JobTrack.Api.Endpoints;
+using JobTrack.Api.ExceptionHandling;
 using JobTrack.Application.JobApplications;
 using JobTrack.Infrastructure;
 
@@ -13,11 +14,16 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<CreateJobApplicationHandler>();
 builder.Services.AddScoped<GetJobApplicationsHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
 // Enum'lar JSON'da sayı yerine isim olarak görünsün ("Applied" gibi).
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+// Hata yakalayan middleware en başta olmalı ki sonrasındaki her şeyi kapsasın.
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
