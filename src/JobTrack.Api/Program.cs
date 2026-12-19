@@ -1,12 +1,30 @@
+using System.Text.Json.Serialization;
+using JobTrack.Api.Endpoints;
+using JobTrack.Api.ExceptionHandling;
+using JobTrack.Application.JobApplications;
+using JobTrack.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// Bağlantı cümlesi koda yazılmaz, ayar dosyasından (ya da ortam değişkeninden) okunur.
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("'Default' bağlantı cümlesi tanımlı değil.");
+
+builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddScoped<CreateJobApplicationHandler>();
+builder.Services.AddScoped<GetJobApplicationsHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
+// Enum'lar JSON'da sayı yerine isim olarak görünsün ("Applied" gibi).
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Hata yakalayan middleware en başta olmalı ki sonrasındaki her şeyi kapsasın.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -14,28 +32,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapJobApplicationEndpoints();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
