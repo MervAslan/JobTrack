@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using JobTrack.Api.Endpoints;
 using JobTrack.Application.JobApplications;
 using JobTrack.Infrastructure;
@@ -10,7 +11,11 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<CreateJobApplicationHandler>();
+builder.Services.AddScoped<GetJobApplicationsHandler>();
 builder.Services.AddOpenApi();
+// Enum'lar JSON'da sayı yerine isim olarak görünsün ("Applied" gibi).
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 

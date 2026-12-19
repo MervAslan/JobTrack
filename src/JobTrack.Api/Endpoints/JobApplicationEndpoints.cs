@@ -18,6 +18,10 @@ public static class JobApplicationEndpoints
             return Results.Created($"/api/job-applications/{id}", new { id });
         });
 
+        // GET: tüm başvuruları listeler.
+        group.MapGet("/", async (GetJobApplicationsHandler handler, CancellationToken cancellationToken) =>
+            Results.Ok(await handler.HandleAsync(cancellationToken)));
+
         return app;
     }
 }
