@@ -1,3 +1,5 @@
+using JobTrack.Api.Endpoints;
+using JobTrack.Application.JobApplications;
 using JobTrack.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +9,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("'Default' bağlantı cümlesi tanımlı değil.");
 
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddScoped<CreateJobApplicationHandler>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -17,5 +20,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapJobApplicationEndpoints();
 
 app.Run();
