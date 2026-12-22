@@ -13,6 +13,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<CreateJobApplicationHandler>();
 builder.Services.AddScoped<GetJobApplicationsHandler>();
+builder.Services.AddScoped<GetJobApplicationByIdHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddProblemDetails();

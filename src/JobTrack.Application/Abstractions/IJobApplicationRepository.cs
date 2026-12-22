@@ -8,4 +8,7 @@ public interface IJobApplicationRepository
     Task AddAsync(JobApplication application, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    // Kayıt bulunamazsa null döner, bu yüzden dönüş tipi JobApplication?.
+    Task<JobApplication?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 }

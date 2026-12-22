@@ -22,6 +22,16 @@ public static class JobApplicationEndpoints
         group.MapGet("/", async (GetJobApplicationsHandler handler, CancellationToken cancellationToken) =>
             Results.Ok(await handler.HandleAsync(cancellationToken)));
 
+        // {id:guid}: adresteki değer Guid değilse bu endpoint eşleşmez.
+        group.MapGet("/{id:guid}", async (
+            Guid id,
+            GetJobApplicationByIdHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var application = await handler.HandleAsync(id, cancellationToken);
+            return application is null ? Results.NotFound() : Results.Ok(application);
+        });
+
         return app;
     }
 }
