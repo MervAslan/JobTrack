@@ -25,9 +25,22 @@ public class JobApplication
         Status = ApplicationStatus.Wishlist;
     }
 
+    // Boş metin gönderilirse not silinmiş sayılır (null).
+    public void UpdateNotes(string? notes)
+    {
+        if (notes?.Length > 4000)
+            throw new ArgumentException("Not en fazla 4000 karakter olabilir.", nameof(notes));
+
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+    }
+
     public void ChangeStatus(ApplicationStatus newStatus)
     {
         
+        // API'den sayı gelebilir (örneğin 99). Tanımlı olmayan durum kabul edilmez.
+        if (!Enum.IsDefined(newStatus))
+            throw new ArgumentException("Geçersiz başvuru durumu.", nameof(newStatus));
+
         if (Status == newStatus)
             return;
 

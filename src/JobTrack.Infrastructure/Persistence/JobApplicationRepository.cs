@@ -20,6 +20,23 @@ public class JobApplicationRepository : IJobApplicationRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<JobApplication?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        // Burada AsNoTracking yok: bulunan kaydı değiştirebiliriz, EF takip etmeli.
+        return _db.JobApplications.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    public async Task RemoveAsync(JobApplication application, CancellationToken cancellationToken = default)
+    {
+        _db.JobApplications.Remove(application);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        return _db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         // AsNoTracking: yalnızca okuyacağız, EF'nin değişiklik takibine gerek yok (daha hızlı).
