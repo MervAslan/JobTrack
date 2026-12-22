@@ -44,6 +44,16 @@ public static class JobApplicationEndpoints
             return found ? Results.NoContent() : Results.NotFound();
         });
 
+        // DELETE: başarılı olursa gövdesiz 204 No Content döner.
+        group.MapDelete("/{id:guid}", async (
+            Guid id,
+            DeleteJobApplicationHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var deleted = await handler.HandleAsync(id, cancellationToken);
+            return deleted ? Results.NoContent() : Results.NotFound();
+        });
+
         return app;
     }
 }

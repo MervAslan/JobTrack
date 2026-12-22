@@ -14,6 +14,12 @@ public class FakeJobApplicationRepository : IJobApplicationRepository
         return Task.CompletedTask;
     }
 
+    public Task RemoveAsync(JobApplication application, CancellationToken cancellationToken = default)
+    {
+        Items.Remove(application);
+        return Task.CompletedTask;
+    }
+
     public int SaveCount { get; private set; }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)

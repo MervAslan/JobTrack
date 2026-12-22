@@ -26,6 +26,12 @@ public class JobApplicationRepository : IJobApplicationRepository
         return _db.JobApplications.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
+    public async Task RemoveAsync(JobApplication application, CancellationToken cancellationToken = default)
+    {
+        _db.JobApplications.Remove(application);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _db.SaveChangesAsync(cancellationToken);
