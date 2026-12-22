@@ -54,8 +54,20 @@ public static class JobApplicationEndpoints
             return deleted ? Results.NoContent() : Results.NotFound();
         });
 
+        // PUT: notun tamamını yenisiyle değiştirir.
+        group.MapPut("/{id:guid}/notes", async (
+            Guid id,
+            UpdateNotesRequest request,
+            UpdateJobApplicationNotesHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var found = await handler.HandleAsync(id, request.Notes, cancellationToken);
+            return found ? Results.NoContent() : Results.NotFound();
+        });
+
         return app;
     }
 }
 
 public record ChangeStatusRequest(ApplicationStatus Status);
+public record UpdateNotesRequest(string? Notes);

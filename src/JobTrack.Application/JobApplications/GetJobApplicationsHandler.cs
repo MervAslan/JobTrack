@@ -10,7 +10,8 @@ public record JobApplicationDto(
     string Position,
     string? JobUrl,
     ApplicationStatus Status,
-    DateTime? AppliedAt);
+    DateTime? AppliedAt,
+    string? Notes);
 
 // Query tarafı: yalnızca okur, hiçbir şeyi değiştirmez.
 public class GetJobApplicationsHandler
@@ -27,7 +28,7 @@ public class GetJobApplicationsHandler
         var applications = await _repository.GetAllAsync(cancellationToken);
 
         return applications
-            .Select(x => new JobApplicationDto(x.Id, x.CompanyName, x.Position, x.JobUrl, x.Status, x.AppliedAt))
+            .Select(x => new JobApplicationDto(x.Id, x.CompanyName, x.Position, x.JobUrl, x.Status, x.AppliedAt, x.Notes))
             .ToList();
     }
 }

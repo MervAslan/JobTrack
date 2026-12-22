@@ -18,6 +18,6 @@ public class GetJobApplicationByIdHandler
 
         return x is null
             ? null
-            : new JobApplicationDto(x.Id, x.CompanyName, x.Position, x.JobUrl, x.Status, x.AppliedAt);
+            : new JobApplicationDto(x.Id, x.CompanyName, x.Position, x.JobUrl, x.Status, x.AppliedAt, x.Notes);
     }
 }

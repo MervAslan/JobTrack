@@ -25,6 +25,12 @@ public class JobApplication
         Status = ApplicationStatus.Wishlist;
     }
 
+    // Boş metin gönderilirse not silinmiş sayılır (null).
+    public void UpdateNotes(string? notes)
+    {
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+    }
+
     public void ChangeStatus(ApplicationStatus newStatus)
     {
         
