@@ -4,8 +4,15 @@ using JobTrack.Api.Endpoints;
 using JobTrack.Api.ExceptionHandling;
 using JobTrack.Application.JobApplications;
 using JobTrack.Infrastructure;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Serilog: yapılandırılmış loglama. Ayarlar appsettings dosyasından da değiştirilebilir.
+builder.Host.UseSerilog((context, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
 
 // Bağlantı cümlesi koda yazılmaz, ayar dosyasından (ya da ortam değişkeninden) okunur.
 var connectionString = builder.Configuration.GetConnectionString("Default")
@@ -27,6 +34,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+// Her HTTP isteği için tek satır log: metot, adres, durum kodu ve süre.
+app.UseSerilogRequestLogging();
 
 // Hata yakalayan middleware en başta olmalı ki sonrasındaki her şeyi kapsasın.
 app.UseExceptionHandler();
