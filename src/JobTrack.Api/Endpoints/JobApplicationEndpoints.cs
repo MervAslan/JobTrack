@@ -1,4 +1,5 @@
 using JobTrack.Application.JobApplications;
+using JobTrack.Domain.Entities;
 
 namespace JobTrack.Api.Endpoints;
 
@@ -32,6 +33,19 @@ public static class JobApplicationEndpoints
             return application is null ? Results.NotFound() : Results.Ok(application);
         });
 
+        // PATCH: kaydın tamamını değil, yalnızca bir parçasını değiştirir.
+        group.MapPatch("/{id:guid}/status", async (
+            Guid id,
+            ChangeStatusRequest request,
+            ChangeJobApplicationStatusHandler handler,
+            CancellationToken cancellationToken) =>
+        {
+            var found = await handler.HandleAsync(id, request.Status, cancellationToken);
+            return found ? Results.NoContent() : Results.NotFound();
+        });
+
         return app;
     }
 }
+
+public record ChangeStatusRequest(ApplicationStatus Status);

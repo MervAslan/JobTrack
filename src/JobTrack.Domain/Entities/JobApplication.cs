@@ -28,6 +28,10 @@ public class JobApplication
     public void ChangeStatus(ApplicationStatus newStatus)
     {
         
+        // API'den sayı gelebilir (örneğin 99). Tanımlı olmayan durum kabul edilmez.
+        if (!Enum.IsDefined(newStatus))
+            throw new ArgumentException("Geçersiz başvuru durumu.", nameof(newStatus));
+
         if (Status == newStatus)
             return;
 

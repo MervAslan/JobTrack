@@ -11,4 +11,7 @@ public interface IJobApplicationRepository
 
     // Kayıt bulunamazsa null döner, bu yüzden dönüş tipi JobApplication?.
     Task<JobApplication?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    // Getirilen kayıtta yapılan değişiklikleri kalıcı hale getirir.
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

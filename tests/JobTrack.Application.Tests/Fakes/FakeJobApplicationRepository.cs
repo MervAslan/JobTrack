@@ -14,6 +14,14 @@ public class FakeJobApplicationRepository : IJobApplicationRepository
         return Task.CompletedTask;
     }
 
+    public int SaveCount { get; private set; }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        SaveCount++;
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<JobApplication>>(Items);
 
