@@ -1,3 +1,4 @@
+using FluentValidation;
 using JobTrack.Application.JobApplications;
 using JobTrack.Domain.Entities;
 
@@ -13,8 +14,13 @@ public static class JobApplicationEndpoints
         group.MapPost("/", async (
             CreateJobApplicationCommand command,
             CreateJobApplicationHandler handler,
+            IValidator<CreateJobApplicationCommand> validator,
             CancellationToken cancellationToken) =>
         {
+            var validation = await validator.ValidateAsync(command, cancellationToken);
+            if (!validation.IsValid)
+                return Results.ValidationProblem(validation.ToDictionary());
+
             var id = await handler.HandleAsync(command, cancellationToken);
             return Results.Created($"/api/job-applications/{id}", new { id });
         });

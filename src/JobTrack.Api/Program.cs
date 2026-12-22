@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using FluentValidation;
 using JobTrack.Api.Endpoints;
 using JobTrack.Api.ExceptionHandling;
 using JobTrack.Application.JobApplications;
@@ -17,6 +18,7 @@ builder.Services.AddScoped<GetJobApplicationByIdHandler>();
 builder.Services.AddScoped<ChangeJobApplicationStatusHandler>();
 builder.Services.AddScoped<DeleteJobApplicationHandler>();
 builder.Services.AddScoped<UpdateJobApplicationNotesHandler>();
+builder.Services.AddScoped<IValidator<CreateJobApplicationCommand>, CreateJobApplicationValidator>();
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddProblemDetails();

@@ -28,6 +28,9 @@ public class JobApplication
     // Boş metin gönderilirse not silinmiş sayılır (null).
     public void UpdateNotes(string? notes)
     {
+        if (notes?.Length > 4000)
+            throw new ArgumentException("Not en fazla 4000 karakter olabilir.", nameof(notes));
+
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
     }
 
