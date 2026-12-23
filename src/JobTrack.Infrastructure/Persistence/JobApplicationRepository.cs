@@ -37,12 +37,29 @@ public class JobApplicationRepository : IJobApplicationRepository
         return _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<(IReadOnlyList<JobApplication> Items, int TotalCount)> GetPageAsync(
+        ApplicationStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
     {
-        // AsNoTracking: yalnızca okuyacağız, EF'nin değişiklik takibine gerek yok (daha hızlı).
-        return await _db.JobApplications
-            .AsNoTracking()
+        // IQueryable: sorgu burada yalnızca hazırlanır, veritabanına henüz gidilmez.
+        IQueryable<JobApplication> query = _db.JobApplications.AsNoTracking();
+
+        if (status is not null)
+            query = query.Where(x => x.Status == status);
+
+        // 1. sorgu: toplam sayı (SELECT COUNT).
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // 2. sorgu: yalnızca istenen sayfa. Id ile ikinci sıralama, sayfalar arası sıra kaymasın diye.
+        var items = await query
             .OrderBy(x => x.CompanyName)
+            .ThenBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 }

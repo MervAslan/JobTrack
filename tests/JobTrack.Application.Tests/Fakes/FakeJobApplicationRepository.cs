@@ -28,8 +28,16 @@ public class FakeJobApplicationRepository : IJobApplicationRepository
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<JobApplication>>(Items);
+    public Task<(IReadOnlyList<JobApplication> Items, int TotalCount)> GetPageAsync(
+        ApplicationStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var filtered = Items.Where(x => status is null || x.Status == status).ToList();
+        IReadOnlyList<JobApplication> pageItems = filtered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult((pageItems, filtered.Count));
+    }
 
     public Task<JobApplication?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => Task.FromResult(Items.FirstOrDefault(x => x.Id == id));

@@ -7,7 +7,12 @@ public interface IJobApplicationRepository
 {
     Task AddAsync(JobApplication application, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<JobApplication>> GetAllAsync(CancellationToken cancellationToken = default);
+    // status null ise filtre uygulanmaz. TotalCount, sayfalamadan önceki toplam kayıt sayısıdır.
+    Task<(IReadOnlyList<JobApplication> Items, int TotalCount)> GetPageAsync(
+        ApplicationStatus? status,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
 
     // Kayıt bulunamazsa null döner, bu yüzden dönüş tipi JobApplication?.
     Task<JobApplication?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
