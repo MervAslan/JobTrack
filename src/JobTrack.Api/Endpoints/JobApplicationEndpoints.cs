@@ -26,8 +26,14 @@ public static class JobApplicationEndpoints
         });
 
         // GET: tüm başvuruları listeler.
-        group.MapGet("/", async (GetJobApplicationsHandler handler, CancellationToken cancellationToken) =>
-            Results.Ok(await handler.HandleAsync(cancellationToken)));
+        // Örnek: /api/job-applications?status=Applied&page=1&pageSize=20
+        group.MapGet("/", async (
+            GetJobApplicationsHandler handler,
+            CancellationToken cancellationToken,
+            ApplicationStatus? status = null,
+            int page = 1,
+            int pageSize = 20) =>
+            Results.Ok(await handler.HandleAsync(status, page, pageSize, cancellationToken)));
 
         // {id:guid}: adresteki değer Guid değilse bu endpoint eşleşmez.
         group.MapGet("/{id:guid}", async (

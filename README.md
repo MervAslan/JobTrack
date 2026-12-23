@@ -2,31 +2,59 @@
 
 İş başvurularını takip eden ve her ilana özel CV hazırlamaya yardım eden bir platform. (Geliştirme aşamasında)
 
+## Şu an neler çalışıyor
+- Başvuru ekleme, listeleme, tek kayıt getirme ve silme
+- Durum takibi (Wishlist → Applied → HrInterview → TechnicalInterview → Offer / Rejected)
+- Not ekleme ve güncelleme
+- Duruma göre filtreleme ve sayfalama
+- Giriş doğrulama ve standart hata cevapları (ProblemDetails)
+
 ## Planlanan özellikler
-- Başvuru takibi: şirket, pozisyon, ilan, durum akışı (Wishlist → Applied → Mülakat → Teklif/Red), notlar, mülakat tarihleri
-- Hatırlatıcılar (takip ve mülakat)
+- Kullanıcı girişi
 - Ana CV profili ve ilana özel CV versiyonları, PDF çıktısı
-- İlan ile CV uyum analizi
-- Başvuru hunisi istatistikleri
+- Web arayüzü
+- Hatırlatıcılar, ilan ile CV uyum analizi, başvuru istatistikleri
+
+## Teknolojiler
+.NET 9, ASP.NET Core Minimal API, Entity Framework Core, PostgreSQL, FluentValidation, Serilog, xUnit, Docker Compose
 
 ## Mimari
 Clean Architecture:
 
 ```
 src/
-  JobTrack.Domain          Entity, value object, domain kuralları
-  JobTrack.Application     Use case'ler (CQRS), arayüzler
-  JobTrack.Infrastructure  EF Core, dış servisler
-  JobTrack.Api             ASP.NET Core Web API
+  JobTrack.Domain          Entity, enum, iş kuralları
+  JobTrack.Application     Use case'ler (command/query), arayüzler
+  JobTrack.Infrastructure  EF Core, repository, migration
+  JobTrack.Api             HTTP endpoint'leri
 tests/
   JobTrack.Application.Tests
 ```
 
-Bağımlılık yönü: Api → Infrastructure → Application → Domain.
+Bağımlılıklar içeriye doğrudur: Domain hiçbir katmana bağlı değildir. Application yalnızca Domain'i bilir, veritabanına arayüz üzerinden erişir.
 
 ## Çalıştırma
+Gerekenler: .NET 9 SDK, Docker Desktop, `dotnet-ef` aracı.
+
 ```
-dotnet build
+docker compose up -d
+dotnet ef database update --project src/JobTrack.Infrastructure --startup-project src/JobTrack.Api
+dotnet run --project src/JobTrack.Api --launch-profile http
+```
+
+Testler:
+```
 dotnet test
-dotnet run --project src/JobTrack.Api
 ```
+
+## API
+Adres: `http://localhost:5271`
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| POST | `/api/job-applications` | Yeni başvuru |
+| GET | `/api/job-applications?status=Applied&page=1&pageSize=20` | Listeleme |
+| GET | `/api/job-applications/{id}` | Tek başvuru |
+| PATCH | `/api/job-applications/{id}/status` | Durum değiştirme |
+| PUT | `/api/job-applications/{id}/notes` | Not güncelleme |
+| DELETE | `/api/job-applications/{id}` | Silme |
