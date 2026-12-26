@@ -16,5 +16,17 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build: .
+    container_name: jobtrack-api
+    environment:
+      # Container'lar birbirine servis adıyla ulaşır: Host=postgres (localhost değil).
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=jobtrack;Username=jobtrack;Password=jobtrack_dev_password"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   jobtrack-pgdata:
