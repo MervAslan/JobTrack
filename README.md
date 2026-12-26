@@ -42,6 +42,12 @@ dotnet ef database update --project src/JobTrack.Infrastructure --startup-projec
 dotnet run --project src/JobTrack.Api --launch-profile http
 ```
 
+API'yi de Docker'da çalıştırmak için (adres `http://localhost:8080`):
+```
+docker compose up -d --build
+```
+Migration'lar otomatik uygulanmaz; yeni bir veritabanında önce yukarıdaki `dotnet ef database update` komutunu çalıştırın.
+
 Testler:
 ```
 dotnet test
