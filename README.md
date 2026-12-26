@@ -55,6 +55,7 @@ Adres: `http://localhost:5271`
 | POST | `/api/job-applications` | Yeni başvuru |
 | GET | `/api/job-applications?status=Applied&page=1&pageSize=20` | Listeleme |
 | GET | `/api/job-applications/{id}` | Tek başvuru |
+| PUT | `/api/job-applications/{id}` | Bilgileri düzenleme |
 | PATCH | `/api/job-applications/{id}/status` | Durum değiştirme |
 | PUT | `/api/job-applications/{id}/notes` | Not güncelleme |
 | DELETE | `/api/job-applications/{id}` | Silme |

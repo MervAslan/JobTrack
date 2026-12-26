@@ -25,6 +25,17 @@ public class JobApplication
         Status = ApplicationStatus.Wishlist;
     }
 
+    // Kurucudaki kuralların aynısı: düzenlerken de boş değer kabul edilmez.
+    public void UpdateDetails(string companyName, string position, string? jobUrl)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(companyName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(position);
+
+        CompanyName = companyName.Trim();
+        Position = position.Trim();
+        JobUrl = jobUrl;
+    }
+
     // Boş metin gönderilirse not silinmiş sayılır (null).
     public void UpdateNotes(string? notes)
     {

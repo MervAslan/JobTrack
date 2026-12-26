@@ -77,6 +77,22 @@ public static class JobApplicationEndpoints
             return found ? Results.NoContent() : Results.NotFound();
         });
 
+        // PUT: başvuru bilgilerini değiştirir. Alanlar ve kurallar oluştururkenkiyle aynı.
+        group.MapPut("/{id:guid}", async (
+            Guid id,
+            CreateJobApplicationCommand details,
+            UpdateJobApplicationHandler handler,
+            IValidator<CreateJobApplicationCommand> validator,
+            CancellationToken cancellationToken) =>
+        {
+            var validation = await validator.ValidateAsync(details, cancellationToken);
+            if (!validation.IsValid)
+                return Results.ValidationProblem(validation.ToDictionary());
+
+            var found = await handler.HandleAsync(id, details, cancellationToken);
+            return found ? Results.NoContent() : Results.NotFound();
+        });
+
         return app;
     }
 }

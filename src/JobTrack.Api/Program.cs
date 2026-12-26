@@ -26,6 +26,7 @@ builder.Services.AddScoped<ChangeJobApplicationStatusHandler>();
 builder.Services.AddScoped<DeleteJobApplicationHandler>();
 builder.Services.AddScoped<UpdateJobApplicationNotesHandler>();
 builder.Services.AddScoped<IValidator<CreateJobApplicationCommand>, CreateJobApplicationValidator>();
+builder.Services.AddScoped<UpdateJobApplicationHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddProblemDetails();
